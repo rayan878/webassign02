@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="lec1.css">
+</head>
+
+<body>
+    <h1>Smart Event Dashboard</h1>
+    <div>
+        <div class="add-event-container"></div>
+        <h2>Add New Event</h2>
+        <form id="js-event-form" action="">
+            <label for="event-name">Event Name:</label>
+            <input type="text" id="event-name" name="event-name" required><br><br>
+
+            <label for="event-date">Event Date:</label>
+            <input type="date" id="event-date" name="event-date" required><br><br>
+
+            <label for="event-category">Category</label>
+            <select name="event-category" id="event-category" required>
+                <option value="">-- Select Category --</option>
+                <option value="Conference">Conference</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Seminar">Seminar</option>
+                <option value="Meeting">Meeting</option>
+            </select><br><br>
+
+            <label for="event-description">Description:</label>
+            <textarea id="event-description" name="description"></textarea><br><br>
+
+            <button type="submit">Add Event</button>
+        </form>
+    </div>
+   
+
+    <div>
+
+        <div id="my-events-container"></div>
+        <h3>My Events</h3>
+
+        <div>
+            <button id="js-clear-events-btn">Clear All Events</button>
+            <button id="js-export-events-btn">Add Sample Events</button>
+        </div>
+        <div class="events-list">
+            <h4>No Event Yet</h4>
+        </div>
+    </div>
+
+    <script>
+        const form = document.querySelector("#js-event-form");
+        const allEventsContainer = document.querySelector(".events-list");
+        const clearBtn = document.querySelector("#js-clear-events-btn");
+        const exportBtn = document.querySelector("#js-export-events-btn");
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const eventName = document.querySelector("#event-name").value.trim();
+            const eventDate = document.querySelector("#event-date").value;
+            const eventCategory = document.querySelector("#event-category").value;
+            const eventDescription = document.querySelector("#event-description").value.trim();
+            if (!eventName || !eventDate || !eventCategory) {
+                alert("Please fill in all required fields.");
+                return;
+
+           
+            }
+
+            const placeholder = allEventsContainer.querySelector("h4");
+            if (placeholder) placeholder.remove();
+
+            const card = document.createElement("div");
+            card.className = "event-card";
+            card.innerHTML = `
+                <button class="delete-btn">Delete</button>
+                <h4>${eventName}</h4>
+                <small>${eventDate}</small> <br>
+                <em>${eventCategory}</em>
+                <p>${eventDescription}</p>
+            `;
+
+            card.querySelector(".delete-btn").addEventListener("click", function () {
+                card.remove();
+                if (allEventsContainer.querySelectorAll('.event-card').length === 0) {
+                    allEventsContainer.innerHTML = "<h4>No Event Yet</h4>";
+                }
+            });
+
+            allEventsContainer.appendChild(card);
+            form.reset();
+        });
+
+        clearBtn.addEventListener("click", function () {
+            allEventsContainer.innerHTML = "<h4>No Event Yet</h4>";
+        });
+
+        exportBtn.addEventListener("click", function () {
+            const events = Array.from(allEventsContainer.querySelectorAll('.event-card')).map(card => ({
+                name: card.querySelector('h4').textContent,
+                date: card.querySelector('small').textContent,
+                category: card.querySelector('em').textContent,
+                description: card.querySelector('p').textContent
+            }));
+
+            const blob = new Blob([JSON.stringify(events, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'events.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+    </script>
+
+</body>
+
+</html>
